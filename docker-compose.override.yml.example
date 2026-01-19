@@ -1,0 +1,83 @@
+# Override file for local development and customization
+# Copy this file to docker-compose.override.yml and modify as needed
+
+version: '3.8'
+
+services:
+  # Mixology Master Frontend - Development version
+  mixology-master:
+    # For development, you might want to expose port 3000 directly
+    ports:
+      - "3000:80"
+    
+    # Environment variables for development
+    environment:
+      - NODE_ENV=development
+      - DEBUG=true
+      - N8N_WEBHOOK_URL=${N8N_WEBHOOK_URL:-http://localhost:5678/webhook/chat}
+    
+    # Uncomment to use local build context instead of pre-built image
+    # build:
+    #   context: ./app
+    #   dockerfile: Dockerfile
+    #   target: production
+    
+    # For development with hot reload (requires different Dockerfile)
+    # volumes:
+    #   - ./app/src:/app/src:ro
+    #   - ./app/public:/app/public:ro
+
+  # n8n instance (optional - for testing AI integration locally)
+  # n8n:
+  #   image: n8nio/n8n:latest
+  #   container_name: n8n
+  #   restart: unless-stopped
+  #   ports:
+  #     - "5678:5678"
+  #   environment:
+  #     - N8N_BASIC_AUTH_ACTIVE=true
+  #     - N8N_BASIC_AUTH_USER=admin
+  #     - N8N_BASIC_AUTH_PASSWORD=your-password
+  #     - N8N_HOST=localhost
+  #     - N8N_PORT=5678
+  #     - N8N_PROTOCOL=http
+  #     - NODE_ENV=production
+  #     - WEBHOOK_URL=http://localhost:5678/
+  #   volumes:
+  #     - ./data/n8n:/home/node/.n8n
+  #   networks:
+  #     - mixology-network
+
+  # Database (optional - for future features)
+  # postgres:
+  #   image: postgres:15-alpine
+  #   container_name: mixology-db
+  #   restart: unless-stopped
+  #   environment:
+  #     - POSTGRES_DB=mixology
+  #     - POSTGRES_USER=mixology
+  #     - POSTGRES_PASSWORD=your-secure-password
+  #   volumes:
+  #     - ./data/postgres:/var/lib/postgresql/data
+  #   networks:
+  #     - mixology-network
+
+  # Redis (optional - for caching)
+  # redis:
+  #   image: redis:7-alpine
+  #   container_name: mixology-redis
+  #   restart: unless-stopped
+  #   command: redis-server --requirepass your-redis-password
+  #   volumes:
+  #     - ./data/redis:/data
+  #   networks:
+  #     - mixology-network
+
+networks:
+  mixology-network:
+    driver: bridge
+
+volumes:
+  # Define named volumes here if needed
+  npm-data:
+  npm-letsencrypt:

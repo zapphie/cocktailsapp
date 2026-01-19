@@ -1,0 +1,66 @@
+version: '3.8'
+
+services:
+  # Mixology Master Frontend
+  mixology-master:
+    build:
+      context: ./app
+      dockerfile: Dockerfile
+      target: production
+    container_name: mixology-master
+    restart: unless-stopped
+    ports:
+      - "3000:80"
+    environment:
+      - N8N_WEBHOOK_URL=${N8N_WEBHOOK_URL:-https://your-n8n-domain.com/webhook/chat}
+      - APP_NAME=${APP_NAME:-Mixology Master}
+      - APP_VERSION=${APP_VERSION:-1.0.0}
+    labels:
+      - "com.mixology-master.description=AI-powered cocktail recommendation system"
+    networks:
+      - mixology-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # Optional: Nginx Proxy Manager (for easy SSL and domain management)
+  # Uncomment if you want to use NPM instead of manual Nginx configuration
+  # nginx-proxy-manager:
+  #   image: 'jc21/nginx-proxy-manager:latest'
+  #   container_name: nginx-proxy-manager
+  #   restart: unless-stopped
+  #   ports:
+  #     - '80:80'
+  #     - '443:443'
+  #     - '81:81'
+  #   volumes:
+  #     - ./data/npm/data:/data
+  #     - ./data/npm/letsencrypt:/etc/letsencrypt
+  #   networks:
+  #     - mixology-network
+
+  # Optional: Watchtower for automatic updates
+  watchtower:
+    image: containrrr/watchtower
+    container_name: watchtower
+    restart: unless-stopped
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      - WATCHTOWER_CLEANUP=true
+      - WATCHTOWER_POLL_INTERVAL=3600  # Check for updates every hour
+      - WATCHTOWER_INCLUDE_STOPPED=true
+    command: --interval 3600
+    networks:
+      - mixology-network
+
+networks:
+  mixology-network:
+    driver: bridge
+
+volumes:
+  npm-data:
+  npm-letsencrypt:
